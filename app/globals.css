@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* ============================================================
+   LAYER 1 — PALETTE (raw values, never used by components)
+   ============================================================ */
+@layer base {
+  :root {
+    --palette-navy-950: #0a0e17;
+    --palette-blue-800: #162a6e;
+    --palette-blue-600: #2952e3;
+    --palette-midnight-900: #131d47;
+    --palette-charcoal-950: #121413;
+    --palette-charcoal-900: #181a19;
+    --palette-charcoal-800: #1e2120;
+    --palette-charcoal-700: #333735;
+    --palette-emerald-500: #1ba967;
+    --palette-emerald-400: #1db974;
+    --palette-emerald-950: #132a1e;
+    --palette-orange-500: #f58a2c;
+    --palette-ink-900: #111111;
+    --palette-white: #ffffff;
+    --palette-gray-400: #9ca3af;
+
+    /* ============================================================
+       LAYER 2 — SEMANTIC (stable names)
+       ============================================================ */
+    --semantic-surface-base: var(--palette-charcoal-950);
+    --semantic-surface-raised: var(--palette-charcoal-800);
+    --semantic-surface-sunken: var(--palette-charcoal-900);
+    --semantic-surface-overlay: rgb(30 33 32 / 0.72);
+    --semantic-border-subtle: var(--palette-charcoal-700);
+    --semantic-border-strong: var(--palette-gray-400);
+    --semantic-text-primary: var(--palette-white);
+    --semantic-text-secondary: var(--palette-gray-400);
+    --semantic-text-inverse: var(--palette-ink-900);
+    --semantic-action-primary-bg: var(--palette-emerald-500);
+    --semantic-action-primary-bg-hover: var(--palette-emerald-400);
+    --semantic-action-primary-fg: var(--palette-white);
+    --semantic-action-marketing-bg: var(--palette-orange-500);
+    --semantic-action-marketing-fg: var(--palette-ink-900);
+    --semantic-feedback-info-bg: var(--palette-emerald-950);
+    --semantic-feedback-info-fg: var(--palette-emerald-400);
+    --semantic-feedback-danger-bg: #2a1414;
+    --semantic-feedback-danger-fg: #f87171;
+    --semantic-focus-ring: var(--palette-emerald-400);
+
+    --gradient-hero: radial-gradient(
+      ellipse 120% 90% at 50% -10%,
+      var(--palette-navy-950) 0%,
+      var(--palette-blue-800) 100%
+    );
+    --gradient-wallet: linear-gradient(
+      135deg,
+      var(--palette-blue-600) 0%,
+      var(--palette-midnight-900) 100%
+    );
+  }
+
+  /* ============================================================
+     LAYER 3 — THEME (only place themes are swapped)
+     ============================================================ */
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+/* ============================================================
+   SEMANTIC → TAILWIND UTILITIES
+   ============================================================ */
+@theme inline {
+  --color-surface-base: var(--semantic-surface-base);
+  --color-surface-raised: var(--semantic-surface-raised);
+  --color-surface-sunken: var(--semantic-surface-sunken);
+  --color-surface-overlay: var(--semantic-surface-overlay);
+  --color-border-subtle: var(--semantic-border-subtle);
+  --color-border-strong: var(--semantic-border-strong);
+  --color-text-primary: var(--semantic-text-primary);
+  --color-text-secondary: var(--semantic-text-secondary);
+  --color-text-inverse: var(--semantic-text-inverse);
+  --color-action-primary-bg: var(--semantic-action-primary-bg);
+  --color-action-primary-bg-hover: var(--semantic-action-primary-bg-hover);
+  --color-action-primary-fg: var(--semantic-action-primary-fg);
+  --color-action-marketing-bg: var(--semantic-action-marketing-bg);
+  --color-action-marketing-fg: var(--semantic-action-marketing-fg);
+  --color-feedback-info-bg: var(--semantic-feedback-info-bg);
+  --color-feedback-info-fg: var(--semantic-feedback-info-fg);
+  --color-feedback-danger-bg: var(--semantic-feedback-danger-bg);
+  --color-feedback-danger-fg: var(--semantic-feedback-danger-fg);
+  --color-focus-ring: var(--semantic-focus-ring);
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-h2: 18px;
+  --text-h1: 24px;
+  --text-display: 32px;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--semantic-border-subtle);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--semantic-surface-base);
+    color: var(--semantic-text-primary);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--semantic-focus-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--palette-emerald-500);
+    color: var(--palette-white);
+  }
+}
+
+@layer components {
+  .bg-hero { background-image: var(--gradient-hero); }
+  .bg-wallet { background-image: var(--gradient-wallet); }
+  .glass {
+    background: var(--semantic-surface-overlay);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+  .nums { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+}
+
+@layer utilities {
+  .animate-in-up {
+    animation: in-up 200ms var(--ease-out-soft) both;
+  }
+  @keyframes in-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .ticker-scroll { animation: ticker 40s linear infinite; }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .coin-float { animation: coin 6s ease-in-out infinite; }
+  @keyframes coin {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-10px) rotate(4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-scroll, .coin-float, .animate-in-up { animation: none !important; }
+  }
+}
