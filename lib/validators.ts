@@ -18,20 +18,19 @@ export const loginSchema = z.object({
 
 export const reentrySchema = z.object({ password: passwordSchema });
 
-export const registerStepOneSchema = z
-  .object({
-    firstName: z.string().min(2, "Enter your first name"),
-    lastName: z.string().min(2, "Enter your last name"),
-    email: emailSchema,
-    country: z.string().min(2, "Select your country of residence"),
-    password: passwordSchema,
-    confirmPassword: z.string().min(1, "Repeat your password"),
-    age: z.literal(true, { errorMap: () => ({ message: "You must be 18 or older" }) }),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
-  });
+/**
+ * Plain ZodObject at the top level (no .refine) so zodResolver infers
+ * TFieldValues cleanly. The password match is validated in the form itself.
+ */
+export const registerStepOneSchema = z.object({
+  firstName: z.string().min(2, "Enter your first name"),
+  lastName: z.string().min(2, "Enter your last name"),
+  email: emailSchema,
+  country: z.string().min(2, "Select your country of residence"),
+  password: passwordSchema,
+  confirmPassword: z.string().min(1, "Repeat your password"),
+  age: z.boolean().refine((v) => v, { message: "You must be 18 or older" }),
+});
 
 export const otpSchema = z.object({
   code: z.string().regex(/^\d{6}$/, "Enter all 6 digits"),
