@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   const email = useSessionStore((s) => s.email);
   const displayName = useSessionStore((s) => s.displayName);
@@ -30,11 +30,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const logout = useSessionStore((s) => s.logout);
   const total = accounts.reduce((s, a) => s + a.balance, 0);
 
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    const unsub = useSessionStore.persist.onFinishHydration(() => setHydrated(true));
+    setHydrated(useSessionStore.persist.hasHydrated());
+    return unsub;
+  }, []);
+
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    if (ready && !email) router.replace("/login");
-  }, [ready, email, router]);
+    if (hydrated && !email) router.replace("/login");
+  }, [hydrated, email, router]);
 
   async function handleLogout() {
     logout();
@@ -42,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }
 
-  if (!ready) {
+  if (!hydrated) {
     return (
       <div className="grid min-h-dvh place-items-center">
         <Skeleton className="h-24 w-64" />
