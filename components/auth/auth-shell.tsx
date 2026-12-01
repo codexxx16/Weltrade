@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReferralBar } from "@/components/promo/referral-bar";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
@@ -21,13 +22,16 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </p>
       </aside>
 
-      <main className="flex items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-sm">
-          <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
-            <span className="grid size-8 place-items-center rounded-[10px] bg-action-primary-bg text-[15px] font-bold text-action-primary-fg">W</span>
-            <span className="text-h2 font-semibold">Weltrade</span>
-          </Link>
-          {children}
+      <main className="flex flex-col">
+        <ReferralBar dismissible />
+        <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+          <div className="w-full max-w-sm">
+            <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
+              <span className="grid size-8 place-items-center rounded-[10px] bg-action-primary-bg text-[15px] font-bold text-action-primary-fg">W</span>
+              <span className="text-h2 font-semibold">Weltrade</span>
+            </Link>
+            {children}
+          </div>
         </div>
       </main>
     </div>
