@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, ChevronRight, LayoutDashboard, LogOut, Menu, Settings, Users, Wallet, X } from "lucide-react";
+import { ArrowDownToLine, BarChart3, ChevronRight, LayoutDashboard, LogOut, Menu, Settings, Users, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { money, cn } from "@/lib/utils";
 import { clearSessionCookie } from "@/lib/session";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/terminal", label: "Terminal", icon: BarChart3 },
   { href: "/copy-trading", label: "Copy trading", icon: Users },
   { href: "/wallet", label: "Wallet", icon: Wallet },
+  { href: "/withdraw", label: "Withdraw", icon: ArrowDownToLine },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -31,6 +32,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setReady(true), []);
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (ready && !email) router.replace("/login");
+  }, [ready, email, router]);
 
   async function handleLogout() {
     logout();
@@ -46,16 +50,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!email) {
-    router.replace("/login");
-    return null;
-  }
+  if (!email) return null;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 border-r border-border-subtle bg-surface-sunken transition-transform duration-200 lg:static lg:w-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border-subtle bg-surface-sunken transition-transform duration-200 lg:static lg:w-auto lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Sidebar"
