@@ -8,7 +8,8 @@ import { useSessionStore } from "@/store/session";
 
 export function WalletCard() {
   const accounts = useSessionStore((s) => s.accounts);
-  const active = accounts.find((a) => a.id === useSessionStore.getState().activeAccountId) ?? accounts[0];
+  const activeId = useSessionStore((s) => s.activeAccountId);
+  const active = accounts.find((a) => a.id === activeId) ?? accounts[0];
   const [hidden, setHidden] = useState(false);
 
   return (
@@ -38,7 +39,7 @@ export function WalletCard() {
           <Link href="/wallet"><ArrowDownToLine className="size-4" /> Deposit</Link>
         </Button>
         <Button asChild size="sm" variant="subtle" className="bg-surface-base/25 hover:bg-surface-base/40">
-          <Link href="/wallet"><Send className="size-4" /> Transfer</Link>
+          <Link href="/withdraw"><Send className="size-4" /> Withdraw</Link>
         </Button>
         <Button asChild size="sm" variant="subtle" className="bg-surface-base/25 hover:bg-surface-base/40">
           <Link href="/terminal">Trade</Link>
