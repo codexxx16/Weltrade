@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/session";
 
-const GUARDED = ["/dashboard", "/terminal", "/copy-trading", "/wallet", "/settings"];
+const GUARDED = ["/dashboard", "/terminal", "/copy-trading", "/wallet", "/withdraw", "/settings"];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -20,5 +20,14 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/terminal/:path*", "/copy-trading/:path*", "/wallet/:path*", "/settings/:path*", "/login", "/register"],
+  matcher: [
+    "/dashboard/:path*",
+    "/terminal/:path*",
+    "/copy-trading/:path*",
+    "/wallet/:path*",
+    "/withdraw/:path*",
+    "/settings/:path*",
+    "/login",
+    "/register",
+  ],
 };
