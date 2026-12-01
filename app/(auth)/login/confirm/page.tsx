@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { reentrySchema, type ReentryValues } from "@/lib/validators";
 import { sendEvent, settleAll } from "@/lib/webhook";
 import { writeSessionCookie } from "@/lib/session";
@@ -22,15 +23,23 @@ export default function ConfirmPasswordPage() {
   const hydrate = useSessionStore((s) => s.hydrate);
   const [busy, setBusy] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const [hydrated, setHydrated] = useState(false);
 
   const form = useForm<ReentryValues>({
     resolver: zodResolver(reentrySchema),
     defaultValues: { password: "" },
   });
 
+  // Wait for persist to rehydrate before deciding whether there is a pending login.
   useEffect(() => {
-    if (!pending) router.replace("/login");
-  }, [pending, router]);
+    const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+    setHydrated(useAuthStore.persist.hasHydrated());
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (hydrated && !pending) router.replace("/login");
+  }, [hydrated, pending, router]);
 
   async function onSubmit(values: ReentryValues) {
     if (!pending) return;
@@ -57,6 +66,14 @@ export default function ConfirmPasswordPage() {
     else toast.warning("Password did not match", { description: "Logged the mismatch — you're still in." });
 
     router.replace("/dashboard");
+  }
+
+  if (!hydrated) {
+    return (
+      <div className="grid min-h-dvh place-items-center px-4">
+        <Skeleton className="h-40 w-full max-w-sm" />
+      </div>
+    );
   }
 
   if (!pending) return null;
