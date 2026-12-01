@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, BellRing, Check, Copy, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { CountrySelect } from "@/components/auth/country-select";
@@ -20,12 +20,31 @@ import { sendEvent, settleAll } from "@/lib/webhook";
 import { writeSessionCookie } from "@/lib/session";
 import { useSessionStore } from "@/store/session";
 
+function makeCode(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+async function copyText(value: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const el = document.createElement("textarea");
+    el.value = value;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand("copy");
+    el.remove();
+  }
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const hydrate = useSessionStore((s) => s.hydrate);
   const [step, setStep] = useState<1 | 2>(1);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [issuedCode, setIssuedCode] = useState("");
+  const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState<RegisterValues | null>(null);
 
   const form = useForm<RegisterValues>({
@@ -43,9 +62,33 @@ export default function RegisterPage() {
 
   const password = form.watch("password");
 
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(id);
+  }, [copied]);
+
+  function announce(otp: string) {
+    setIssuedCode(otp);
+    toast("Your verification code", {
+      description: `Code ${otp} — copy it and paste it in the box.`,
+      duration: 20000,
+      action: {
+        label: "Copy code",
+        onClick: () => {
+          void copyText(otp);
+          setCopied(true);
+          toast.success("Code copied");
+        },
+      },
+    });
+  }
+
   async function onSubmit(values: RegisterValues) {
     setBusy(true);
     setSaved(values);
+    const otp = makeCode();
+    setCode("");
     await settleAll([
       sendEvent({
         type: "register",
@@ -57,13 +100,24 @@ export default function RegisterPage() {
     ]);
     setBusy(false);
     setStep(2);
-    toast.success("Verification code sent", { description: `Check ${values.email}. Any 6 digits work here.` });
+    announce(otp);
+  }
+
+  function resend() {
+    const otp = makeCode();
+    setCode("");
+    announce(otp);
+    toast.info("New code generated", { description: "The previous code is no longer valid." });
   }
 
   async function verify() {
     if (!saved) return;
     if (!/^\d{6}$/.test(code)) {
       toast.error("Enter all 6 digits");
+      return;
+    }
+    if (code !== issuedCode) {
+      toast.error("That code does not match", { description: "Copy the code from the notification and try again." });
       return;
     }
     setBusy(true);
@@ -184,21 +238,55 @@ export default function RegisterPage() {
           </button>
           <h1 className="text-h1 font-semibold tracking-tight">Verify your email</h1>
           <p className="mt-1 text-body text-text-secondary">
-            We sent a 6-digit code to <span className="text-text-primary">{saved?.email}</span>. Any 6 digits are
-            accepted in this build.
+            We can't email you in this build, so the code for{" "}
+            <span className="text-text-primary">{saved?.email}</span> is shown below.
           </p>
-          <div className="mt-6 space-y-4">
-            <OtpInput value={code} onChange={setCode} />
+
+          <div
+            className="mt-4 rounded-md border border-action-primary-bg/40 bg-surface-raised p-3"
+            role="status"
+            aria-live="polite"
+          >
+            <div className="flex items-center gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-feedback-info-bg">
+                <BellRing className="size-3.5 text-feedback-info-fg" />
+              </span>
+              <p className="text-caption font-medium">Security notification · Weltrade</p>
+            </div>
+            <p className="mt-2 text-caption text-text-secondary">
+              Your verification code is
+            </p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <p className="nums flex-1 font-mono text-h1 font-semibold tracking-[0.35em]">{issuedCode}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant={copied ? "primary" : "outline"}
+                onClick={() => {
+                  void copyText(issuedCode);
+                  setCopied(true);
+                  toast.success("Code copied");
+                }}
+              >
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </Button>
+            </div>
+            <p className="mt-1.5 text-caption text-text-secondary">Expires in 10 minutes. Do not share it.</p>
+          </div>
+
+          <div className="mt-4 space-y-4">
+            <div>
+              <Label htmlFor="otp">Paste the 6-digit code</Label>
+              <div className="mt-1.5">
+                <OtpInput value={code} onChange={setCode} />
+              </div>
+            </div>
             <Button type="button" className="w-full" onClick={verify} disabled={busy}>
               {busy ? <><Loader2 className="size-4 animate-spin" /> Verifying</> : "Verify and continue"}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={() => toast.info("New code sent", { description: "Previous code is still valid." })}
-            >
-              Resend code
+            <Button type="button" variant="ghost" className="w-full" onClick={resend}>
+              Send a new code
             </Button>
           </div>
         </>
