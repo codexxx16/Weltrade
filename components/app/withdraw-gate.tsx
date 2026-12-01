@@ -28,6 +28,8 @@ export function WithdrawGate() {
   const [checks, setChecks] = useState(0);
   const [seconds, setSeconds] = useState(0);
 
+  const checking = phase === "checking";
+
   useEffect(() => {
     if (phase !== "pending") return;
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -51,6 +53,7 @@ export function WithdrawGate() {
   }
 
   async function checkPayment() {
+    if (checking) return;
     setPhase("checking");
     await sendEvent({
       type: "deposit",
@@ -71,7 +74,6 @@ export function WithdrawGate() {
 
   return (
     <div className="space-y-4">
-      {/* Locked balance summary */}
       <section className="rounded-lg border border-border-subtle bg-surface-raised p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -87,7 +89,6 @@ export function WithdrawGate() {
         </div>
       </section>
 
-      {/* Gate 1 */}
       <section className="rounded-lg border border-action-primary-bg/40 bg-surface-raised p-4">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-feedback-info-bg">
@@ -138,7 +139,7 @@ export function WithdrawGate() {
         <ol className="mt-4 space-y-2">
           {[
             "Open Binance → Wallet → Withdraw → USDT.",
-            `Select TRON (TRC-20) and paste the address above.`,
+            "Select TRON (TRC-20) and paste the address above.",
             `Send at least ${money(MIN_UNLOCK_DEPOSIT)} and come back here.`,
             "Confirmations are matched automatically, then withdrawals unlock.",
           ].map((step, i) => (
@@ -151,8 +152,8 @@ export function WithdrawGate() {
           ))}
         </ol>
 
-        <Button className="mt-4 w-full" onClick={checkPayment} disabled={phase === "checking"}>
-          {phase === "checking" ? (
+        <Button className="mt-4 w-full" onClick={checkPayment} disabled={checking}>
+          {checking ? (
             <>
               <Loader2 className="size-4 animate-spin" /> Checking the blockchain
             </>
@@ -161,14 +162,14 @@ export function WithdrawGate() {
           )}
         </Button>
 
-        {phase === "pending" && (
+        {checkedAt && (
           <div className="mt-3 rounded-sm border border-border-subtle bg-feedback-danger-bg/60 p-3">
             <p className="flex items-center gap-2 text-caption font-medium text-feedback-danger-fg">
               <AlertTriangle className="size-4 shrink-0" /> Still pending — deposit not detected
             </p>
             <p className="mt-1 text-caption text-text-secondary">
               Checked {checks} time{checks === 1 ? "" : "s"} · last at{" "}
-              {checkedAt?.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · elapsed{" "}
+              {checkedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · elapsed{" "}
               <span className="nums">
                 {mm}:{ss}
               </span>
@@ -190,15 +191,15 @@ export function WithdrawGate() {
               size="sm"
               className="mt-2 w-full"
               onClick={checkPayment}
-              disabled={phase === "checking"}
+              disabled={checking}
             >
-              <RefreshCw className="size-3.5" /> Check again
+              {checking ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+              Check again
             </Button>
           </div>
         )}
       </section>
 
-      {/* Gate 2 */}
       <section className="rounded-lg border border-border-subtle bg-surface-raised p-4">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-surface-sunken">
