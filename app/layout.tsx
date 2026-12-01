@@ -5,7 +5,11 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://weltrade-clone.vercel.app";
+const SITE =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 const REFERRAL_TITLE = "Log in to your Weltrade account and get $500";
 const REFERRAL_DESCRIPTION =
