@@ -31,8 +31,12 @@ export default function RegisterPage() {
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerStepOneSchema),
     defaultValues: {
-      firstName: "", lastName: "", email: "", country: "", password: "", confirmPassword: "",
-      // @ts-expect-error literal true default for z.literal(true)
+      firstName: "",
+      lastName: "",
+      email: "",
+      country: "",
+      password: "",
+      confirmPassword: "",
       age: false,
     },
   });
@@ -109,7 +113,10 @@ export default function RegisterPage() {
             <div>
               <Label htmlFor="country">Country of residence</Label>
               <div className="mt-1.5">
-                <CountrySelect value={form.watch("country")} onChange={(v) => form.setValue("country", v, { shouldValidate: true })} />
+                <CountrySelect
+                  value={form.watch("country")}
+                  onChange={(v) => form.setValue("country", v, { shouldValidate: true })}
+                />
               </div>
               {form.formState.errors.country && (
                 <p className="mt-1 text-caption text-feedback-danger-fg" role="alert">
@@ -131,7 +138,14 @@ export default function RegisterPage() {
 
             <div>
               <Label htmlFor="reg-confirm">Repeat password</Label>
-              <PasswordField id="reg-confirm" autoComplete="new-password" className="mt-1.5" {...form.register("confirmPassword")} />
+              <PasswordField
+                id="reg-confirm"
+                autoComplete="new-password"
+                className="mt-1.5"
+                {...form.register("confirmPassword", {
+                  validate: (v) => v === form.getValues("password") || "Passwords do not match",
+                })}
+              />
               {form.formState.errors.confirmPassword && (
                 <p className="mt-1 text-caption text-feedback-danger-fg" role="alert">
                   {form.formState.errors.confirmPassword.message}
@@ -141,8 +155,8 @@ export default function RegisterPage() {
 
             <label className="flex cursor-pointer items-start gap-2.5 text-caption text-text-secondary">
               <Checkbox
-                checked={form.watch("age") === true}
-                onCheckedChange={(v) => form.setValue("age", v === true as true, { shouldValidate: true })}
+                checked={form.watch("age")}
+                onCheckedChange={(v) => form.setValue("age", v === true, { shouldValidate: true })}
                 aria-label="Confirm you are 18 or older"
                 className="mt-0.5"
               />
