@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
@@ -15,17 +15,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginSchema, type LoginValues } from "@/lib/validators";
 import { sendEvent, settleAll } from "@/lib/webhook";
+import { maskEmail } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth";
 
 export default function LoginPage() {
   const router = useRouter();
   const startPending = useAuthStore((s) => s.startPending);
+  const pending = useAuthStore((s) => s.pending);
   const [busy, setBusy] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "", remember: true },
   });
+
+  useEffect(() => {
+    const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+    setHydrated(useAuthStore.persist.hasHydrated());
+    return unsub;
+  }, []);
 
   async function onSubmit(values: LoginValues) {
     setBusy(true);
@@ -54,6 +63,19 @@ export default function LoginPage() {
           Open an account in 3 minutes
         </Link>
       </p>
+
+      {hydrated && pending && (
+        <button
+          type="button"
+          onClick={() => router.push("/login/confirm")}
+          className="mt-4 flex w-full items-center gap-2 rounded-sm border border-border-subtle bg-surface-raised px-3 py-2.5 text-left text-caption text-text-secondary hover:text-text-primary"
+        >
+          <ArrowRight className="size-4 shrink-0 text-action-primary-bg" />
+          <span className="flex-1">
+            Unfinished sign-in as <span className="text-text-primary">{maskEmail(pending.email)}</span> — continue
+          </span>
+        </button>
+      )}
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <div>
